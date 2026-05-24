@@ -1,0 +1,49 @@
+version: "3"
+
+dotenv: [".env"]
+
+tasks:
+  build:
+    desc: "Compile the slim bot binary into ./bin/bot"
+    cmds:
+      - go build -o bin/bot ./cmd/bot
+
+  run:
+    desc: "Run the slim bot against settings from .env"
+    cmds:
+      - go run ./cmd/bot
+
+  tidy:
+    desc: "Clean up go.mod / go.sum"
+    cmds:
+      - go mod tidy
+
+  test:
+    desc: "Run the test suite"
+    cmds:
+      - go test ./...
+
+  infra-up:
+    desc: "Start local Postgres + Redis via docker-compose"
+    cmds:
+      - docker compose up -d
+
+  infra-down:
+    desc: "Stop and remove the local infrastructure containers"
+    cmds:
+      - docker compose down
+
+  install-goose:
+    desc: "Install goose migration tool"
+    cmds:
+      - go install github.com/pressly/goose/v3/cmd/goose@v3.24.1
+
+  migrate-up:
+    desc: "Apply all outstanding migrations"
+    cmds:
+      - goose -dir {{.MIGRATION_DIR}} postgres "{{.PG_DSN}}" up -v
+
+  migrate-down:
+    desc: "Roll back the last migration"
+    cmds:
+      - goose -dir {{.MIGRATION_DIR}} postgres "{{.PG_DSN}}" down -v
